@@ -1,0 +1,77 @@
+# dsh-think-guard
+
+A small host-only plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) that watches the model's **reasoning stream** for degenerate repetition and cuts it off before the loop wastes the rest of the context.
+
+If the model starts repeating a short line, sentence, phrase, or cycle (the classic `好。好。好。好。…`), the plugin:
+
+1. aborts that model attempt instead of letting it keep looping;
+2. ends the attempt with a structured `THINK_LOOP` error;
+3. asks the agent loop to retry the same step with a fresh sample;
+4. gives up after a bounded number of retries per step and lets the original error surface.
+
+Prompts and conversation history are never rewritten. Visible text and tool calls pass through unchanged.
+
+## Install
+
+The package is a self-contained DSH bundle (`dsh.bundle.patch` points at `cordis.patch.yml`). No runtime dependencies and no build step.
+
+- From DSH: open **Plugins → Add plugin** and enter the local path to this directory, or install it through `plugin_manager` / the usual bundle flow.
+- After installation the **思考去重守卫 / Think guard** row appears in Plugins. Disable the row to turn the guard off.
+- Tested against the DSH `0.2.2-rc.2` surface (`llm/stream` waterfall and `agent/request-error` waterfall). Requires Node >= 22.
+
+## How it works
+
+The plugin registers two listeners:
+
+- **`llm/stream`** wraps the upstream chunk stream. It only inspects `reasoning-delta` chunks. A small tail is held back (`holdBackChars`, default 96) so a repeated tail can be dropped before it is displayed. The detector checks the recent window (`windowChars`, default 1600) for:
+  - consecutive identical lines or sentences (`minRepeats`, default 8);
+  - a short cycle of 2–4 units repeated `minCycleRepeats` times (default 6);
+  - a punctuation-free phrase repeating in the tail;
+  - one sentence unit dominating the window (`minWindowRepeats` 12, share >= 45%).
+- On a hit it closes the upstream async iterator, keeps the buffered tail hidden, and yields a terminal `finish` chunk with `kind: "error"` and `code: "THINK_LOOP"`.
+- **`agent/request-error`** handles `THINK_LOOP`. It counts retries per agent, turn, and step, waits a short delay, and returns `{ kind: "retry" }` while under `maxRetriesPerStep` (default 2). Other failures and exhausted budgets are delegated as-is.
+
+There is no network request and no disk write. The detector keeps only the recent reasoning tail in memory for the lifetime of the attempt; logs contain only the hit type, block index, and repeat count, never the model's text.
+
+## Configuration
+
+All fields are optional. Put them under the plugin row's `config:` in the profile patch. Both flat and nested `detector` forms are accepted.
+
+```yaml
+config:
+  enabled: true
+  onlyConversation: true      # skip auxiliary requests that set options.purpose
+  holdBackChars: 96           # reasoning tail held back from live output
+  maxRetriesPerStep: 2        # 0 = abort only, never retry
+  retryDelayMs: 200
+  windowChars: 1600
+  minChars: 48                # minimum reasoning chars before checking
+  minRepeats: 8               # repeated line / sentence / phrase threshold
+  minCycleRepeats: 6
+  maxCycleLength: 4
+  maxPeriodChars: 48
+  minWindowRepeats: 12
+  minWindowShare: 0.45
+```
+
+If `onlyConversation` is `true` (default), requests with `options.purpose` set are passed straight through.
+
+## Limitations
+
+- It is a **heuristic guard**, not a semantic correctness checker. A genuinely repetitive enumeration or code block inside reasoning can trip it; raise `minRepeats`/`minCycleRepeats` or set `enabled: false` if that gets in the way.
+- It only watches `reasoning-delta`. Repeated visible text and repeated tool-call arguments are not inspected.
+- A retry re-runs the same step and is another billed model call. If the model is deterministic it may loop again until `maxRetriesPerStep` is exhausted; the final error is then passed downstream.
+- It does not change prompts, sampling, or model choice. Direct `ctx.llm.stream()` callers outside the agent loop are aborted with the error but have no agent step to retry.
+- No client UI: it is a background stream guard only.
+
+## Test
+
+```sh
+node tests/run.mjs
+```
+
+The suite covers clean reasoning pass-through, repeated sentence/line/cycle/phrase detection, upstream abort, `THINK_LOOP` retry budgeting, auxiliary-request skip, abort handling, and config clamping. No dependencies.
+
+## License
+
+MIT

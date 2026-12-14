@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Think guard",
+    "description": "Detects degenerate repetition in a model's reasoning stream, aborts the attempt, and lets the agent loop retry the step via agent/request-error. It only observes reasoning-delta chunks and skips auxiliary model requests by default. Prompts and conversation history are not rewritten. Repetitive tails are cut and up to 2 retries per step produce extra model calls."
+  }
+}
