@@ -1,4 +1,15 @@
-# dsh-think-guard
+# dsh-think-guard · 思考去重守卫
+
+> 模型开始复读机了？直接掐断，换个采样重试。
+
+DeepSeek Harness 的小型宿主端插件，监控模型推理流。一旦出现短句、短语或周期性重复循环（经典的「好。好。好。好。…」），它会中止这次尝试、以 `THINK_LOOP` 错误结束，并让智能体以新的采样重试同一步骤，重试次数有上限。
+
+不改写提示词，不改对话历史，可见文本与工具调用不受影响。无运行时依赖、无构建步骤，要求 Node >= 22。安装：在 DSH 里打开 **Plugins → Add plugin**，填这个目录的本地路径即可。
+
+姊妹项目：[dsh-memory-tracks](https://github.com/abckfc4/dsh-memory-tracks) —— 本地优先的多轨记忆，压缩之后原话也能原样捞回来。
+
+---
+
 
 A small host-only plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) that watches the model's **reasoning stream** for degenerate repetition and cuts it off before the loop wastes the rest of the context.
 
