@@ -40,6 +40,14 @@ dsh plugin --profile desktop add github:abckfc4/dsh-think-loop-guard
 
 In a plugin market that indexes GitHub `dsh-plugin` repositories, search **Think guard** / `dsh-think-loop-guard` and install it after confirming the source is `github:abckfc4/dsh-think-loop-guard`.
 
+### From a release tarball (no Git required)
+
+If the DSH host cannot find `git`, use the packaged tarball from the GitHub Release instead:
+
+```sh
+dsh plugin --profile desktop add https://github.com/abckfc4/dsh-think-loop-guard/releases/download/v0.1.2/dsh-think-loop-guard-0.1.2.tgz
+```
+
 ### From a local checkout
 
 Open **Plugins → Add plugin** and enter the local path to this directory, or install it through `plugin_manager` / the usual bundle flow.
