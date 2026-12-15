@@ -32,9 +32,19 @@ git clone https://github.com/abckfc4/dsh-think-guard.git
 
 The package is a self-contained DSH bundle (`dsh.bundle.patch` points at `cordis.patch.yml`). No runtime dependencies and no build step.
 
-- From DSH: open **Plugins → Add plugin** and enter the local path to this directory, or install it through `plugin_manager` / the usual bundle flow.
-- After installation the **思考去重守卫 / Think guard** row appears in Plugins. Disable the row to turn the guard off.
-- Tested against the DSH `0.2.2-rc.2` surface (`llm/stream` waterfall and `agent/request-error` waterfall). Requires Node >= 22.
+### From GitHub or the plugin market
+
+```sh
+dsh plugin --profile desktop add github:abckfc4/dsh-think-guard
+```
+
+In a plugin market that indexes GitHub `dsh-plugin` repositories, search **Think guard** / `dsh-think-guard` and install it after confirming the source is `github:abckfc4/dsh-think-guard`.
+
+### From a local checkout
+
+Open **Plugins → Add plugin** and enter the local path to this directory, or install it through `plugin_manager` / the usual bundle flow.
+
+After installation the **思考去重守卫 / Think guard** row appears in Plugins. Disable the row to turn the guard off. Tested against the DSH `0.2.2-rc.2` surface (`llm/stream` waterfall and `agent/request-error` waterfall). Requires Node >= 22.
 
 ## How it works
 

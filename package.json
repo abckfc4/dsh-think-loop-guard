@@ -1,7 +1,15 @@
 {
   "name": "dsh-think-guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Aborts degenerate repetition in DeepSeek Harness model reasoning streams and asks the agent loop to retry the step.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abckfc4/dsh-think-guard.git"
+  },
+  "homepage": "https://github.com/abckfc4/dsh-think-guard#readme",
+  "bugs": {
+    "url": "https://github.com/abckfc4/dsh-think-guard/issues"
+  },
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -14,6 +22,7 @@
     "index.js",
     "lib",
     "tests",
+    "docs",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
