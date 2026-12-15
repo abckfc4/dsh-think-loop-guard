@@ -1,5 +1,5 @@
 /**
- * dsh-think-guard — abort degenerate repetition in model reasoning streams
+ * dsh-think-loop-guard — abort degenerate repetition in model reasoning streams
  * and let the agent loop retry the step with a clean attempt.
  *
  * Host-only DSH bundle. No dependencies.

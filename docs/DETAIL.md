@@ -21,4 +21,4 @@ No network access, no disk writes. Only a short tail of recent reasoning is held
 
 This is a heuristic guard, not a correctness checker. A deliberately repetitive enumeration inside reasoning may trigger it; raise `minRepeats` / `minCycleRepeats` or disable the plugin row. It only inspects `reasoning-delta` chunks, and each retry is another billed model call.
 
-Source: https://github.com/abckfc4/dsh-think-guard
+Source: https://github.com/abckfc4/dsh-think-loop-guard

@@ -1,4 +1,4 @@
-# dsh-think-guard · 思考去重守卫
+# dsh-think-loop-guard · 思考去重守卫
 
 > 模型开始复读机了？直接掐断，换个采样重试。
 
@@ -27,7 +27,7 @@ Prompts and conversation history are never rewritten. Visible text and tool call
 Clone first:
 
 ```bash
-git clone https://github.com/abckfc4/dsh-think-guard.git
+git clone https://github.com/abckfc4/dsh-think-loop-guard.git
 ```
 
 The package is a self-contained DSH bundle (`dsh.bundle.patch` points at `cordis.patch.yml`). No runtime dependencies and no build step.
@@ -35,10 +35,10 @@ The package is a self-contained DSH bundle (`dsh.bundle.patch` points at `cordis
 ### From GitHub or the plugin market
 
 ```sh
-dsh plugin --profile desktop add github:abckfc4/dsh-think-guard
+dsh plugin --profile desktop add github:abckfc4/dsh-think-loop-guard
 ```
 
-In a plugin market that indexes GitHub `dsh-plugin` repositories, search **Think guard** / `dsh-think-guard` and install it after confirming the source is `github:abckfc4/dsh-think-guard`.
+In a plugin market that indexes GitHub `dsh-plugin` repositories, search **Think guard** / `dsh-think-loop-guard` and install it after confirming the source is `github:abckfc4/dsh-think-loop-guard`.
 
 ### From a local checkout
 
