@@ -24,6 +24,12 @@ Prompts and conversation history are never rewritten. Visible text and tool call
 
 ## Install
 
+Clone first:
+
+```bash
+git clone https://github.com/abckfc4/dsh-think-guard.git
+```
+
 The package is a self-contained DSH bundle (`dsh.bundle.patch` points at `cordis.patch.yml`). No runtime dependencies and no build step.
 
 - From DSH: open **Plugins → Add plugin** and enter the local path to this directory, or install it through `plugin_manager` / the usual bundle flow.
