@@ -32,6 +32,14 @@ git clone https://github.com/abckfc4/dsh-think-loop-guard.git
 
 The package is a self-contained DSH bundle (`dsh.bundle.patch` points at `cordis.patch.yml`). No runtime dependencies and no build step.
 
+### From npm
+
+Published as [`dsh-think-loop-guard`](https://www.npmjs.com/package/dsh-think-loop-guard) on npm (latest 0.1.2):
+
+```sh
+dsh plugin --profile desktop add dsh-think-loop-guard
+```
+
 ### From GitHub or the plugin market
 
 ```sh
