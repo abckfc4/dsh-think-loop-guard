@@ -8,6 +8,18 @@ DeepSeek Harness 的小型宿主端插件，监控模型推理流。一旦出现
 
 姊妹项目：[dsh-memory-tracks](https://github.com/abckfc4/dsh-memory-tracks) —— 本地优先的多轨记忆，压缩之后原话也能原样捞回来。
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/dsh-think-loop-guard"><img alt="npm" src="https://img.shields.io/npm/v/dsh-think-loop-guard"></a>
+  <a href="https://github.com/abckfc4/dsh-think-loop-guard/releases/tag/v0.1.2"><img alt="GitHub release" src="https://img.shields.io/github/v/release/abckfc4/dsh-think-loop-guard"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Node >= 22" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
+  <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-8b5cf6">
+</p>
+
+<p align="center">
+  <img src="docs/demo.gif" alt="dsh-think-loop-guard: detect a reasoning loop, abort it, retry the step" width="100%">
+</p>
+
 ---
 
 
