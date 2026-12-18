@@ -118,3 +118,7 @@ The suite covers clean reasoning pass-through, repeated sentence/line/cycle/phra
 ## License
 
 MIT
+
+---
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
