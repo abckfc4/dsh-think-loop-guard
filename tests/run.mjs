@@ -111,6 +111,68 @@ await test('ordinary long reasoning remains clean across chunks', () => {
   for (const part of parts) assert.equal(detector.push(part), null)
 })
 
+// --- false-positive guards -------------------------------------------------
+
+await test('fenced code block with repeated lines is not flagged', () => {
+  const text = '用户给了一段代码，我需要检查它：\n```js\n'
+    + 'console.log(value)\n'.repeat(10)
+    + '```\n代码里同样的日志语句出现了十次，这是示例，不是模型陷入循环。'
+  assert.equal(detectRepetition(text), null)
+})
+
+await test('fenced JSON sample with repeated entries is not flagged', () => {
+  const text = '我要构造一个测试数组：\n```json\n'
+    + '  "same",\n'.repeat(10)
+    + '```\n这样能演示数组元素并不要求互不相同。'
+  assert.equal(detectRepetition(text), null)
+})
+
+await test('blockquoted user text with repeated sentence is not flagged', () => {
+  const text = '用户原始消息里说：\n> ' + '这句话真的重要。'.repeat(10)
+    + '\n\n我理解他是在强调，而不是让我重复。'
+  assert.equal(detectRepetition(text), null)
+})
+
+await test('inline code containing repeated literals is not flagged', () => {
+  const text = '最直接的验证方式是把字符串用 `' + '好。'.repeat(10)
+    + '` 表示，然后统计它的长度。'
+  assert.equal(detectRepetition(text), null)
+})
+
+await test('markdown table with repeated rows is not flagged', () => {
+  const text = '比较几次结果：\n| 测试 | 结果 |\n|---|---|\n'
+    + '| 同一句 | 通过 |\n'.repeat(8)
+    + '\n这些是表格行，不是重复循环。'
+  assert.equal(detectRepetition(text), null)
+})
+
+await test('real loop after a quoted code block is still detected', () => {
+  const text = '先看一眼日志，确认原因。\n```js\n'
+    + 'console.log(value)\n'.repeat(10)
+    + '```\n' + '好。'.repeat(10)
+  const hit = detectRepetition(text)
+  assert.equal(hit?.type, 'repeated-sentence')
+  assert.equal(hit?.count, 8)
+})
+
+await test('rolling detector ignores code fences across arbitrary chunk splits', () => {
+  const text = '先检查这段示例代码：\n```js\n'
+    + 'next()\n'.repeat(180)
+    + '```\n这里没有任何推理循环，继续分析下一行。'
+  const detector = createLoopDetector({ minChars: 16, minRepeats: 6 })
+  for (let i = 0; i < text.length; i += 7) {
+    assert.equal(detector.push(text.slice(i, i + 7)), null)
+  }
+})
+
+await test('rolling detector still catches a loop after a fenced block closes', () => {
+  const code = '```js\n' + 'next()\n'.repeat(20) + '```\n'
+  const detector = createLoopDetector({ minChars: 16, minRepeats: 4 })
+  for (let i = 0; i < code.length; i += 5) assert.equal(detector.push(code.slice(i, i + 5)), null)
+  const hit = detector.push('好。'.repeat(10))
+  assert.equal(hit?.type, 'repeated-sentence')
+})
+
 // --- stream guard ---------------------------------------------------------
 
 await test('clean stream passes through with equivalent reasoning text', async () => {

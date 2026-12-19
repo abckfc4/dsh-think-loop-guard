@@ -10,7 +10,7 @@ DeepSeek Harness 的小型宿主端插件，监控模型推理流。一旦出现
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-think-loop-guard"><img alt="npm" src="https://img.shields.io/npm/v/dsh-think-loop-guard"></a>
-  <a href="https://github.com/abckfc4/dsh-think-loop-guard/releases/tag/v0.1.2"><img alt="GitHub release" src="https://img.shields.io/github/v/release/abckfc4/dsh-think-loop-guard"></a>
+  <a href="https://github.com/abckfc4/dsh-think-loop-guard/releases/tag/v0.1.3"><img alt="GitHub release" src="https://img.shields.io/github/v/release/abckfc4/dsh-think-loop-guard"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Node >= 22" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-8b5cf6">
@@ -46,7 +46,7 @@ The package is a self-contained DSH bundle (`dsh.bundle.patch` points at `cordis
 
 ### From npm
 
-Published as [`dsh-think-loop-guard`](https://www.npmjs.com/package/dsh-think-loop-guard) on npm (latest 0.1.2):
+Published as [`dsh-think-loop-guard`](https://www.npmjs.com/package/dsh-think-loop-guard) on npm (latest 0.1.3):
 
 ```sh
 dsh plugin --profile desktop add dsh-think-loop-guard
@@ -65,7 +65,7 @@ In a plugin market that indexes GitHub `dsh-plugin` repositories, search **Think
 If the DSH host cannot find `git`, use the packaged tarball from the GitHub Release instead:
 
 ```sh
-dsh plugin --profile desktop add https://github.com/abckfc4/dsh-think-loop-guard/releases/download/v0.1.2/dsh-think-loop-guard-0.1.2.tgz
+dsh plugin --profile desktop add https://github.com/abckfc4/dsh-think-loop-guard/releases/download/v0.1.3/dsh-think-loop-guard-0.1.3.tgz
 ```
 
 ### From a local checkout
@@ -125,7 +125,7 @@ If `onlyConversation` is `true` (default), requests with `options.purpose` set a
 node tests/run.mjs
 ```
 
-The suite covers clean reasoning pass-through, repeated sentence/line/cycle/phrase detection, upstream abort, `THINK_LOOP` retry budgeting, auxiliary-request skip, abort handling, and config clamping. No dependencies.
+The suite covers clean reasoning pass-through, repeated sentence/line/cycle/phrase detection, upstream abort, `THINK_LOOP` retry budgeting, auxiliary-request skip, abort handling, config clamping, and false-positive guards for fenced code, inline code, blockquotes and tables (22 tests). No dependencies.
 
 ## License
 

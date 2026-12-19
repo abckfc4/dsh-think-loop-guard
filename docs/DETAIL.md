@@ -8,7 +8,11 @@ Watches the model's reasoning stream for degenerate repetition and aborts the at
 - Short 2–4 unit cycles repeated over and over.
 - One sentence dominating the recent reasoning window.
 
+Non-prose regions are masked before detection: fenced code blocks, inline code spans, Markdown blockquotes, and Markdown table rows. Literal repetition inside quoted data (for example a JSON sample, test input, or pasted user message) is therefore not treated as a reasoning loop.
+
 ## What it does
+
+It ignores fenced code blocks, inline code spans, Markdown blockquotes and table rows when looking for loops, so quoted samples and structured output are not treated as degenerate repetition.
 
 1. Closes the upstream reasoning stream at the first confirmed loop.
 2. Ends that attempt with `THINK_LOOP`.
