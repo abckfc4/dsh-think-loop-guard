@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createLoopDetector, detectRepetition } from '../lib/detector.js'
+import { createLoopDetector, detectRepetition, maskNonProse } from '../lib/detector.js'
 import {
   createGuardedStream,
   resolveGuardConfig,
@@ -171,6 +171,45 @@ await test('rolling detector still catches a loop after a fenced block closes', 
   for (let i = 0; i < code.length; i += 5) assert.equal(detector.push(code.slice(i, i + 5)), null)
   const hit = detector.push('好。'.repeat(10))
   assert.equal(hit?.type, 'repeated-sentence')
+})
+
+await test('periodic tail detects exact minRepeats copies and rejects one fewer', () => {
+  const hit = detectRepetition('好'.repeat(8))
+  assert.equal(hit?.type, 'repeated-phrase')
+  assert.equal(hit?.period, 1)
+  assert.equal(hit?.count, 8)
+  assert.equal(detectRepetition('好'.repeat(7)), null)
+
+  const opts = { minRepeats: 4, maxPeriodChars: 8 }
+  const exact = detectRepetition('abc'.repeat(4), opts)
+  assert.equal(exact?.type, 'repeated-phrase')
+  assert.equal(exact?.period, 3)
+  assert.equal(exact?.count, 4)
+  assert.equal(detectRepetition('abc'.repeat(3), opts), null)
+})
+
+await test('rolling detector keeps fence state when a code block exceeds the kept tail', () => {
+  const detector = createLoopDetector({ minChars: 16, minRepeats: 4 })
+  const fence = '```js\n' + 'const value = next()\n'.repeat(200) + '```\n'
+  assert.ok(fence.length > 3500)
+  for (let i = 0; i < fence.length; i += 37) {
+    assert.equal(detector.push(fence.slice(i, i + 37)), null)
+  }
+  let hit = null
+  const prose = '好。'.repeat(10)
+  for (let i = 0; i < prose.length && !hit; i += 3) {
+    hit = detector.push(prose.slice(i, i + 3))
+  }
+  assert.equal(hit?.type, 'repeated-sentence')
+})
+
+await test('inline code closes only on an exact-length backtick run', () => {
+  assert.equal(maskNonProse('`a``').trim(), '`a``')
+  assert.equal(maskNonProse('`a ``b`').trim(), '')
+  assert.equal(maskNonProse('``a`b``').trim(), '')
+  const text = '用 `a ``b` 演示内联代码，然后再写正常正文。'
+  assert.equal(maskNonProse(text).includes('`'), false)
+  assert.equal(detectRepetition(text), null)
 })
 
 // --- stream guard ---------------------------------------------------------
