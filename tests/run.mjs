@@ -212,6 +212,53 @@ await test('inline code closes only on an exact-length backtick run', () => {
   assert.equal(detectRepetition(text), null)
 })
 
+await test('rolling detector bounds partial-line state on a >3,500-char line without newlines', () => {
+  const detector = createLoopDetector()
+  // A long, varied single line (no "\n") that exceeds keep (windowChars * 2 = 3200).
+  const longLine = Array.from({ length: 4000 }, (_, i) => String.fromCharCode(0x4e00 + (i % 400))).join('')
+  assert.ok(longLine.length > 3500)
+  assert.equal(longLine.includes('\n'), false)
+  let hit = null
+  for (let i = 0; i < longLine.length && !hit; i += 97) {
+    hit = detector.push(longLine.slice(i, i + 97))
+  }
+  assert.equal(hit, null)
+  // The dropped prefix of the unfinished line stays bounded instead of growing with the stream.
+  assert.ok(detector.buffered.droppedLineChars <= 256)
+  assert.equal(detector.buffered.droppedLineOver, true)
+  assert.ok(detector.buffered.tailChars <= 3200)
+
+  const prose = '好。'.repeat(10)
+  for (let i = 0; i < prose.length && !hit; i += 3) {
+    hit = detector.push(prose.slice(i, i + 3))
+  }
+  assert.equal(hit?.type, 'repeated-sentence')
+  assert.ok(detector.buffered.droppedLineChars <= 256)
+})
+
+await test('mid-line ``` at the keep boundary does not open a fence or mask following prose', () => {
+  // Public default keeps the old behavior: a line that really starts with ``` opens a fence.
+  assert.equal(maskNonProse('```js\n好。\n好。\n').trim(), '')
+  assert.equal(maskNonProse('~~~\n好。\n').trim(), '')
+  assert.equal(maskNonProse('> 好。').trim(), '')
+  // As a mid-line continuation it must not open a fence or trigger blockquote masking.
+  assert.ok(maskNonProse('```js\n好。\n好。\n', null, true).includes('好。'))
+  assert.ok(maskNonProse('~~~\n好。\n', null, true).includes('好。'))
+  assert.equal(maskNonProse('> 好。', null, true), '> 好。')
+
+  // Push a short first line, then exactly `keep` chars starting with "```js".
+  // The trim boundary lands right before the backticks, mid-line.
+  const prefix = '先确认一下：'
+  const filler = Array.from({ length: 3163 }, (_, i) => String.fromCharCode(0x4e00 + (i % 400))).join('')
+  const delta = '```js\n' + filler + '\n' + '好。\n'.repeat(10)
+  assert.equal(delta.length, 3200)
+  const detector = createLoopDetector()
+  assert.equal(detector.push(prefix), null)
+  const hit = detector.push(delta)
+  assert.equal(hit?.type, 'repeated-line')
+  assert.equal(hit?.count, 8)
+})
+
 // --- stream guard ---------------------------------------------------------
 
 await test('clean stream passes through with equivalent reasoning text', async () => {
