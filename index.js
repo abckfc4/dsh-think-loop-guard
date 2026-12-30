@@ -3,6 +3,11 @@
  * and let the agent loop retry the step with a clean attempt.
  *
  * Host-only DSH bundle. No dependencies.
+ *
+ * DSH 0.4+ replaced the `agent/request-error` waterfall with
+ * `agent/request-finish` (which fires for every finished request attempt and
+ * carries the failure as `reason.failure`). Both hooks are registered so the
+ * same build works on 0.2.x–0.3.x and 0.4.x; each host only emits one of them.
  */
 
 import {
@@ -57,8 +62,9 @@ export function apply(ctx, config = {}) {
     })
   })
 
-  ctx.on('agent/request-error', async (payload, next) => {
-    if (payload?.failure?.code !== THINK_LOOP_CODE) return next()
+  /** Shared retry decision: bound retries per agent/turn/step and return `{ kind: 'retry' }`. */
+  async function decideRetry(payload, next, failure) {
+    if (failure?.code !== THINK_LOOP_CODE) return next()
     if (payload?.signal?.aborted) return next()
     const budget = budgetFor(payload?.agent)
     const key = `${payload?.turn ?? 'turn'}:${payload?.step ?? 'step'}`
@@ -84,5 +90,18 @@ export function apply(ctx, config = {}) {
       // Ignore logger failures.
     }
     return { kind: 'retry' }
+  }
+
+  // DSH 0.4+: one waterfall for every finished attempt; a failed attempt carries
+  // `reason = { kind: 'error' | 'aborted', failure }`.
+  ctx.on('agent/request-finish', (payload, next) => {
+    const reason = payload?.reason
+    const failure = reason && (reason.kind === 'error' || reason.kind === 'aborted')
+      ? reason.failure
+      : undefined
+    return decideRetry(payload, next, failure)
   })
+
+  // DSH 0.2.x–0.3.x: the removed error-only waterfall; `failure` is on the payload.
+  ctx.on('agent/request-error', (payload, next) => decideRetry(payload, next, payload?.failure))
 }

@@ -25,4 +25,6 @@ No network access, no disk writes. Only a short tail of recent reasoning is held
 
 This is a heuristic guard, not a correctness checker. A deliberately repetitive enumeration inside reasoning may trigger it; raise `minRepeats` / `minCycleRepeats` or disable the plugin row. It only inspects `reasoning-delta` chunks, and each retry is another billed model call.
 
+Compatibility: DSH 0.4+ hands the retry decision through `agent/request-finish`; DSH 0.2.x–0.3.x use the legacy `agent/request-error` hook. Both feed the same per-agent/turn/step retry budget.
+
 Source: https://github.com/abckfc4/dsh-think-loop-guard

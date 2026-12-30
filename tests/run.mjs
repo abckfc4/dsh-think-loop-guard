@@ -104,7 +104,7 @@ await test('ordinary long reasoning remains clean across chunks', () => {
     '用户要的是一个可在 DSH 中运行的守卫插件。',
     '先核对扩展点：llm/stream 是 waterfall，必须调用 next() 才不会截断下游。',
     '检测器只观察 reasoning-delta，不能误伤普通正文和工具调用。',
-    '命中后终止上游迭代器，产出 THINK_LOOP 错误，再由 agent/request-error 决定重试。',
+    '命中后终止上游迭代器，产出 THINK_LOOP 错误，再由 agent/request-finish 或 agent/request-error 决定重试。',
     '测试覆盖跨 chunk 的句子、循环周期、纯短语重复以及正常中文段落。',
     '最后写清安装、配置、限制和回滚方式，并跑通全部测试。',
   ]
@@ -303,6 +303,52 @@ await test('aborted signal is not retried', async () => {
     turn: 1,
     step: 1,
     failure: { code: THINK_LOOP_CODE, message: 'x' },
+    signal: AbortSignal.abort(),
+  }, async () => { delegated += 1; return undefined })
+  assert.equal(result, undefined)
+  assert.equal(delegated, 1)
+})
+
+await test('agent/request-finish retries THINK_LOOP and is bounded per step', async () => {
+  const { ctx, handlers } = makeContext()
+  apply(ctx, { retryDelayMs: 0, maxRetriesPerStep: 2 })
+  assert.equal(typeof handlers.get('agent/request-finish'), 'function')
+  const recover = handlers.get('agent/request-finish')
+  const agent = {}
+  const okSignal = new AbortController().signal
+  const finish = (reason, extra = {}) => ({
+    agent,
+    turn: 1,
+    step: 2,
+    provider: 'p',
+    reason,
+    signal: okSignal,
+    ...extra,
+  })
+  const thinkLoop = { kind: 'error', failure: { code: THINK_LOOP_CODE, message: 'x' } }
+  let delegated = 0
+  const next = async () => { delegated += 1; return undefined }
+  assert.deepEqual(await recover(finish(thinkLoop), next), { kind: 'retry' })
+  assert.deepEqual(await recover(finish(thinkLoop), next), { kind: 'retry' })
+  assert.equal(await recover(finish(thinkLoop), next), undefined)
+  assert.equal(delegated, 1)
+  // Other failures, clean finishes and max-tokens finishes delegate without retrying.
+  assert.equal(await recover(finish({ kind: 'error', failure: { code: 'SERVER', message: 'x' } }), next), undefined)
+  assert.equal(await recover(finish({ kind: 'stop' }), next), undefined)
+  assert.equal(await recover(finish({ kind: 'max-tokens', maxTokens: 100 }), next), undefined)
+  assert.equal(delegated, 4)
+})
+
+await test('agent/request-finish does not retry an aborted signal', async () => {
+  const { ctx, handlers } = makeContext()
+  apply(ctx, { retryDelayMs: 0 })
+  const recover = handlers.get('agent/request-finish')
+  let delegated = 0
+  const result = await recover({
+    agent: {},
+    turn: 1,
+    step: 1,
+    reason: { kind: 'aborted', failure: { code: THINK_LOOP_CODE, message: 'x' } },
     signal: AbortSignal.abort(),
   }, async () => { delegated += 1; return undefined })
   assert.equal(result, undefined)

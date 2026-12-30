@@ -10,7 +10,7 @@ DeepSeek Harness 的小型宿主端插件，监控模型推理流。一旦出现
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-think-loop-guard"><img alt="npm" src="https://img.shields.io/npm/v/dsh-think-loop-guard"></a>
-  <a href="https://github.com/abckfc4/dsh-think-loop-guard/releases/tag/v0.1.3"><img alt="GitHub release" src="https://img.shields.io/github/v/release/abckfc4/dsh-think-loop-guard"></a>
+  <a href="https://github.com/abckfc4/dsh-think-loop-guard/releases/tag/v0.1.4"><img alt="GitHub release" src="https://img.shields.io/github/v/release/abckfc4/dsh-think-loop-guard"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Node >= 22" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="DSH plugin" src="https://img.shields.io/badge/DSH-plugin-8b5cf6">
@@ -46,7 +46,7 @@ The package is a self-contained DSH bundle (`dsh.bundle.patch` points at `cordis
 
 ### From npm
 
-Published as [`dsh-think-loop-guard`](https://www.npmjs.com/package/dsh-think-loop-guard) on npm (latest 0.1.3):
+Published as [`dsh-think-loop-guard`](https://www.npmjs.com/package/dsh-think-loop-guard) on npm (latest 0.1.4):
 
 ```sh
 dsh plugin --profile desktop add dsh-think-loop-guard
@@ -65,18 +65,18 @@ In a plugin market that indexes GitHub `dsh-plugin` repositories, search **Think
 If the DSH host cannot find `git`, use the packaged tarball from the GitHub Release instead:
 
 ```sh
-dsh plugin --profile desktop add https://github.com/abckfc4/dsh-think-loop-guard/releases/download/v0.1.3/dsh-think-loop-guard-0.1.3.tgz
+dsh plugin --profile desktop add https://github.com/abckfc4/dsh-think-loop-guard/releases/download/v0.1.4/dsh-think-loop-guard-0.1.4.tgz
 ```
 
 ### From a local checkout
 
 Open **Plugins → Add plugin** and enter the local path to this directory, or install it through `plugin_manager` / the usual bundle flow.
 
-After installation the **思考去重守卫 / Think guard** row appears in Plugins. Disable the row to turn the guard off. Tested against the DSH `0.2.2-rc.2` surface (`llm/stream` waterfall and `agent/request-error` waterfall). Requires Node >= 22.
+After installation the **思考去重守卫 / Think guard** row appears in Plugins. Disable the row to turn the guard off. Tested against the DSH `0.2.2-rc.2`, `0.4.0-rc.2` and `0.4.1-alpha.1` surfaces (`llm/stream` waterfall; `agent/request-finish` waterfall on DSH 0.4+, legacy `agent/request-error` waterfall on 0.2.x–0.3.x). Requires Node >= 22.
 
 ## How it works
 
-The plugin registers two listeners:
+The plugin registers these listeners:
 
 - **`llm/stream`** wraps the upstream chunk stream. It only inspects `reasoning-delta` chunks. A small tail is held back (`holdBackChars`, default 96) so a repeated tail can be dropped before it is displayed. The detector checks the recent window (`windowChars`, default 1600) for:
   - consecutive identical lines or sentences (`minRepeats`, default 8);
@@ -84,7 +84,7 @@ The plugin registers two listeners:
   - a punctuation-free phrase repeating in the tail;
   - one sentence unit dominating the window (`minWindowRepeats` 12, share >= 45%).
 - On a hit it closes the upstream async iterator, keeps the buffered tail hidden, and yields a terminal `finish` chunk with `kind: "error"` and `code: "THINK_LOOP"`.
-- **`agent/request-error`** handles `THINK_LOOP`. It counts retries per agent, turn, and step, waits a short delay, and returns `{ kind: "retry" }` while under `maxRetriesPerStep` (default 2). Other failures and exhausted budgets are delegated as-is.
+- **`agent/request-finish`** (DSH 0.4+) and the legacy **`agent/request-error`** (DSH 0.2.x–0.3.x) handle `THINK_LOOP`. On 0.4+ the failure arrives as `reason.failure` on the finished attempt; the legacy hook carries `failure` directly. Both count retries per agent, turn, and step, wait a short delay, and return `{ kind: "retry" }` while under `maxRetriesPerStep` (default 2). Other failures, clean finishes, and exhausted budgets are delegated as-is.
 
 There is no network request and no disk write. The detector keeps only the recent reasoning tail in memory for the lifetime of the attempt; logs contain only the hit type, block index, and repeat count, never the model's text.
 
